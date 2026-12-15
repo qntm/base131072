@@ -11,12 +11,13 @@
   "main": "src/index.js",
   "keywords": [],
   "scripts": {
+    "gen": "node scripts/gen.js",
     "test": "standard"
   },
-  "dependencies": {},
   "author": "qntm",
   "license": "MIT",
   "devDependencies": {
+    "safe-code-point": "^3.0.3",
     "standard": "^17.0.0"
   }
 }
