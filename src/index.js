@@ -186,82 +186,177 @@ class ChrsEncoder {
 class Uint8sDecoder {
   #uint17Buffer = Array(8).fill(0)
   #i = 0
-  #uint9 = -1
-  #uint1 = -1
+  #pad = false // `true` => we have ingested a padding character, no more input should be received
 
-  // Ingest the entire string but only return an array of completed uint8s
+  // Ingest the entire string but only return an array of known-completed uint8s
   // Keep the rest in the buffer
   write (str) {
     const uint8s = []
 
     // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffggggggggggggggggghhhhhhhhhhhhhhhhh
     // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNNOOOOOOOOPPPPPPPPQQQQQQQQ
-    const iterator = str[Symbol.iterator]()
-    for (const chr of iterator) {
+    for (const chr of str) {
+      if (this.#pad) {
+        throw Error('padding character mid-string')
+      }
+
       const uint17 = DECODE_17[chr]
-
-      if (uint17 === undefined) {
-        const uint9 = DECODE_9[chr]
-        if (uint9 === undefined) {
-          const uint1 = DECODE_1[chr]
-          if (uint1 === undefined) {
-            throw Error('unrecognised code point')
+      if (uint17 !== undefined) {
+        this.#uint17Buffer[this.#i] = uint17
+        switch (this.#i) {
+          case 0: {
+            uint8s.push((this.#uint17Buffer[0] >> 9) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[0] >> 1) & 0b11111111)
+            break
           }
-          this.#uint1 = uint1
-        } else {
-          this.#uint9 = uint9
+          case 1: {
+            uint8s.push(((this.#uint17Buffer[0] << 7) | (this.#uint17Buffer[1] >> 10)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[1] >> 2) & 0b11111111)
+            break
+          }
+          case 2: {
+            uint8s.push(((this.#uint17Buffer[1] << 6) | (this.#uint17Buffer[2] >> 11)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[2] >> 3) & 0b11111111)
+            break
+          }
+          case 3: {
+            uint8s.push(((this.#uint17Buffer[2] << 5) | (this.#uint17Buffer[3] >> 12)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[3] >> 4) & 0b11111111)
+            break
+          }
+          case 4: {
+            uint8s.push(((this.#uint17Buffer[3] << 4) | (this.#uint17Buffer[4] >> 13)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[4] >> 5) & 0b11111111)
+            break
+          }
+          case 5: {
+            uint8s.push(((this.#uint17Buffer[4] << 3) | (this.#uint17Buffer[5] >> 14)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[5] >> 6) & 0b11111111)
+            break
+          }
+          case 6: {
+            uint8s.push(((this.#uint17Buffer[5] << 2) | (this.#uint17Buffer[6] >> 15)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[6] >> 7) & 0b11111111)
+            break
+          }
+          case 7: {
+            uint8s.push(((this.#uint17Buffer[6] << 1) | (this.#uint17Buffer[7] >> 16)) & 0b11111111)
+            uint8s.push((this.#uint17Buffer[7] >> 8) & 0b11111111)
+            uint8s.push(this.#uint17Buffer[7] & 0b11111111)
+            break
+          }
         }
-        if (!iterator.next().done) {
-          throw Error('padding character mid-string')
-        }
-        break
+        this.#i = (this.#i + 1) % 8
+        continue
       }
 
-      this.#uint17Buffer[this.#i++] = uint17
-      switch (this.#i) {
-        case 1: {
-          uint8s.push((this.#uint17Buffer[0] >> 9) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[0] >> 1) & 0b11111111)
-          break
+      const uint9 = DECODE_9[chr]
+      if (uint9 !== undefined) {
+        switch (this.#i) {
+          case 0: {
+            // |yyyyyyyyy (y is padded with 0b1)
+            // |AAAAAAAA
+            uint8s.push((uint9 >> 1) & 0b11111111)
+            if ((uint9 & 0b000000001) === 0b000000001) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 1: {
+            // aaaaaaaaaaaaaaaa|ayyyyyyyyy (y is padded with 0b11)
+            // AAAAAAAABBBBBBBB|CCCCCCCC
+            uint8s.push(((this.#uint17Buffer[0] << 7) | (uint9 >> 2)) & 0b11111111)
+            if ((uint9 & 0b000000011) === 0b000000011) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 2: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb|bbyyyyyyyyy (y is padded with 0b111)
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD|EEEEEEEE
+            uint8s.push(((this.#uint17Buffer[1] << 6) | (uint9 >> 3)) & 0b11111111)
+            if ((uint9 & 0b000000111) === 0b000000111) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 3: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccc|cccyyyyyyyyy (y is padded with 0b1111)
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFF|GGGGGGGG
+            uint8s.push(((this.#uint17Buffer[2] << 5) | (uint9 >> 4)) & 0b11111111)
+            if ((uint9 & 0b000001111) === 0b000001111) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 4: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccddddddddddddd|ddddyyyyyyyyy (y is padded with 0b11111)
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHH|IIIIIIII
+            uint8s.push(((this.#uint17Buffer[3] << 4) | (uint9 >> 5)) & 0b11111111)
+            if ((uint9 & 0b000011111) === 0b000011111) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 5: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeee|eeeeeyyyyyyyyy (y is padded with 0b111111)
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJ|KKKKKKKK
+            uint8s.push(((this.#uint17Buffer[4] << 3) | (uint9 >> 6)) & 0b11111111)
+            if ((uint9 & 0b000111111) === 0b000111111) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 6: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffff|ffffffyyyyyyyyy (y is padded with 0b1111111)
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLL|MMMMMMMM
+            uint8s.push(((this.#uint17Buffer[5] << 2) | (uint9 >> 7)) & 0b11111111)
+            if ((uint9 & 0b001111111) === 0b001111111) {
+              // OK
+            } else {
+              throw Error('padding mismatch')
+            }
+            break
+          }
+          case 7: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggyyyyyyyyy
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOOPPPPPPPP
+            uint8s.push(((this.#uint17Buffer[6] << 1) | (uint9 >> 8)) & 0b11111111)
+            uint8s.push(uint9 & 0b11111111)
+            break
+          }
         }
-        case 2: {
-          uint8s.push(((this.#uint17Buffer[0] << 7) | (this.#uint17Buffer[1] >> 10)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[1] >> 2) & 0b11111111)
-          break
-        }
-        case 3: {
-          uint8s.push(((this.#uint17Buffer[1] << 6) | (this.#uint17Buffer[2] >> 11)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[2] >> 3) & 0b11111111)
-          break
-        }
-        case 4: {
-          uint8s.push(((this.#uint17Buffer[2] << 5) | (this.#uint17Buffer[3] >> 12)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[3] >> 4) & 0b11111111)
-          break
-        }
-        case 5: {
-          uint8s.push(((this.#uint17Buffer[3] << 4) | (this.#uint17Buffer[4] >> 13)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[4] >> 5) & 0b11111111)
-          break
-        }
-        case 6: {
-          uint8s.push(((this.#uint17Buffer[4] << 3) | (this.#uint17Buffer[5] >> 14)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[5] >> 6) & 0b11111111)
-          break
-        }
-        case 7: {
-          uint8s.push(((this.#uint17Buffer[5] << 2) | (this.#uint17Buffer[6] >> 15)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[6] >> 7) & 0b11111111)
-          break
-        }
-        case 8: {
-          uint8s.push(((this.#uint17Buffer[6] << 1) | (this.#uint17Buffer[7] >> 16)) & 0b11111111)
-          uint8s.push((this.#uint17Buffer[7] >> 8) & 0b11111111)
-          uint8s.push(this.#uint17Buffer[7] & 0b11111111)
-          this.#i = 0
-          break
-        }
+        this.#pad = true
+        continue
       }
+
+      const uint1 = DECODE_1[chr]
+      if (uint1 !== undefined) {
+        // Does one more bit bring us up to an integer number of bytes?
+        if ((this.#i * 17 + 1) % 8 !== 0) {
+          throw Error('wrong padding character')
+        }
+
+        // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggz
+        // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOO
+        uint8s.push(((this.#uint17Buffer[6] << 1) | uint1) & 0b11111111)
+        this.#pad = true
+        continue
+      }
+
+      throw Error('unrecognised code point')
     }
 
     return uint8s
@@ -270,208 +365,90 @@ class Uint8sDecoder {
   end (str) {
     const uint8s = str === undefined ? [] : this.write(str)
 
-    // Now, what about the remaining uint17s and padding?
-    // Pipe indicates location of bits already written out
-    switch (this.#i) {
-      case 0: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // Do nothing
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // |yyyyyyyyy (y is padded with 0b1)
-          // |AAAAAAAA
-          uint8s.push((this.#uint9 >> 1) & 0b11111111)
-          if ((this.#uint9 & 0b000000001) === 0b000000001) {
+    // Check padding bits in the final uint17 if any
+    if (!this.#pad) {
+      switch (this.#i) {
+        case 0: {
+          // Do nothing
+          break
+        }
+        case 1: {
+          // aaaaaaaaaaaaaaaa|a| (a is padded with 0b1)
+          // AAAAAAAABBBBBBBB| |
+          if ((this.#uint17Buffer[0] & 0b00000000000000001) === 0b00000000000000001) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 1: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaa|a (a is padded with 0b1)
-            // AAAAAAAABBBBBBBB|
-            if ((this.#uint17Buffer[0] & 0b00000000000000001) === 0b00000000000000001) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // aaaaaaaaaaaaaaaa|ayyyyyyyyy (y is padded with 0b11)
-          // AAAAAAAABBBBBBBB|CCCCCCCC
-          uint8s.push(((this.#uint17Buffer[0] << 7) | (this.#uint9 >> 2)) & 0b11111111)
-          if ((this.#uint9 & 0b000000011) === 0b000000011) {
+        case 2: {
+          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb|bb| (b is padded with 0b11)
+          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD|  |
+          if ((this.#uint17Buffer[1] & 0b00000000000000011) === 0b00000000000000011) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 2: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb|bb (b is padded with 0b11)
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD|
-            if ((this.#uint17Buffer[1] & 0b00000000000000011) === 0b00000000000000011) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb|bbyyyyyyyyy (y is padded with 0b111)
-          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD|EEEEEEEE
-          uint8s.push(((this.#uint17Buffer[1] << 6) | (this.#uint9 >> 3)) & 0b11111111)
-          if ((this.#uint9 & 0b000000111) === 0b000000111) {
+        case 3: {
+          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccc|ccc| (c is padded with 0b111)
+          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFF|   |
+          if ((this.#uint17Buffer[2] & 0b00000000000000111) === 0b00000000000000111) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 3: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccc|ccc (c is padded with 0b111)
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFF|
-            if ((this.#uint17Buffer[2] & 0b00000000000000111) === 0b00000000000000111) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccc|cccyyyyyyyyy (y is padded with 0b1111)
-          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFF|GGGGGGGG
-          uint8s.push(((this.#uint17Buffer[2] << 5) | (this.#uint9 >> 4)) & 0b11111111)
-          if ((this.#uint9 & 0b000001111) === 0b000001111) {
+        case 4: {
+          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccddddddddddddd|dddd| (d is padded with 0b1111)
+          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHH|    |
+          if ((this.#uint17Buffer[3] & 0b00000000000001111) === 0b00000000000001111) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 4: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccddddddddddddd|dddd (d is padded with 0b1111)
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHH|
-            if ((this.#uint17Buffer[3] & 0b00000000000001111) === 0b00000000000001111) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccddddddddddddd|ddddyyyyyyyyy (y is padded with 0b11111)
-          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHH|IIIIIIII
-          uint8s.push(((this.#uint17Buffer[3] << 4) | (this.#uint9 >> 5)) & 0b11111111)
-          if ((this.#uint9 & 0b000011111) === 0b000011111) {
+        case 5: {
+          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeee|eeeee| (e is padded with 0b11111)
+          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJ|     |
+          if ((this.#uint17Buffer[4] & 0b00000000000011111) === 0b00000000000011111) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 5: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeee|eeeee (e is padded with 0b11111)
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJ|
-            if ((this.#uint17Buffer[4] & 0b00000000000011111) === 0b00000000000011111) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeee|eeeeeyyyyyyyyy (y is padded with 0b111111)
-          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJ|KKKKKKKK
-          uint8s.push(((this.#uint17Buffer[4] << 3) | (this.#uint9 >> 6)) & 0b11111111)
-          if ((this.#uint9 & 0b000111111) === 0b000111111) {
+        case 6: {
+          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffff|ffffff| (f is padded with 0b111111)
+          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLL|      |
+          if ((this.#uint17Buffer[5] & 0b00000000000111111) === 0b00000000000111111) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 6: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffff|ffffff (f is padded with 0b111111)
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLL|
-            if ((this.#uint17Buffer[5] & 0b00000000000111111) === 0b00000000000111111) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            throw Error('wrong padding character')
-          }
-        } else {
-          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffff|ffffffyyyyyyyyy (y is padded with 0b1111111)
-          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLL|MMMMMMMM
-          uint8s.push(((this.#uint17Buffer[5] << 2) | (this.#uint9 >> 7)) & 0b11111111)
-          if ((this.#uint9 & 0b001111111) === 0b001111111) {
+        case 7: {
+          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|ggggggg| (g is padded with 0b1111111)
+          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|       |
+          if ((this.#uint17Buffer[6] & 0b00000000001111111) === 0b00000000001111111) {
             // OK
           } else {
             throw Error('padding mismatch')
           }
+          break
         }
-        break
-      }
-      case 7: {
-        if (this.#uint9 === -1) {
-          if (this.#uint1 === -1) {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|ggggggg (g is padded with 0b1111111)
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|
-            if ((this.#uint17Buffer[6] & 0b00000000001111111) === 0b00000000001111111) {
-              // OK
-            } else {
-              throw Error('padding mismatch')
-            }
-          } else {
-            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggz
-            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOO
-            uint8s.push(((this.#uint17Buffer[6] << 1) | this.#uint1) & 0b11111111)
-          }
-        } else {
-          // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggyyyyyyyyy
-          // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOOPPPPPPPP
-          uint8s.push(((this.#uint17Buffer[6] << 1) | (this.#uint9 >> 8)) & 0b11111111)
-          uint8s.push(this.#uint9 & 0b11111111)
-        }
-        break
       }
     }
 
     // Reset for reuse
     this.#uint17Buffer.fill(0)
     this.#i = 0
-    this.#uint9 = -1
-    this.#uint1 = -1
+    this.#pad = false
 
     return uint8s
   }

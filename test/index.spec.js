@@ -37,8 +37,8 @@ describe('index.js', () => {
 
       // check reusability
       assert.deepEqual(encoder.write(new Uint8Array(3)), '$')
-      assert.deepEqual(encoder.write(new Uint8Array(3)), '$')
-      assert.deepEqual(encoder.end(new Uint8Array(5)), '$$$𰺊')
+      assert.deepEqual(encoder.write(new Uint8Array(8)), '$$$$')
+      assert.deepEqual(encoder.end(), '𰺊')
     })
 
     it('Decoder', () => {
@@ -49,8 +49,8 @@ describe('index.js', () => {
 
       // check reusability
       assert.deepEqual(decoder.write('$'), new Uint8Array(2))
-      assert.deepEqual(decoder.write('$'), new Uint8Array(2))
-      assert.deepEqual(decoder.end('$$$𰺊'), new Uint8Array(7))
+      assert.deepEqual(decoder.write('$$$$𰺊'), new Uint8Array(9))
+      assert.deepEqual(decoder.end(), new Uint8Array())
     })
   })
 
@@ -104,6 +104,12 @@ describe('index.js', () => {
       assert.throws(() => decode('$$$$$$𱁋'), Error('wrong padding character'))
       assert.throws(() => decode('$$$$$$𰹋'), Error('padding mismatch'))
       assert.throws(() => decode('$$$$$$$'), Error('padding mismatch'))
+    })
+
+    it('Decoder continuing after being done', () => {
+      const decoder = new Decoder()
+      assert.deepEqual(decoder.write('$$𰹒'), new Uint8Array(5))
+      assert.throws(() => decoder.write('$$$$$$$$'), Error('padding character mid-string'))
     })
   })
 })
