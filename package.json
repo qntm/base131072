@@ -8,16 +8,16 @@
     "url": "git://github.com/qntm/base131072.git"
   },
   "type": "module",
-  "main": "src/index.js",
-  "keywords": [],
+  "main": "./src/index.js",
+  "exports": "./src/index.js",
   "scripts": {
+    "unit": "node --test --experimental-test-coverage --test-coverage-functions=100 --test-coverage-lines=100 --test-coverage-branches=100",
     "gen": "node scripts/gen.js",
-    "test": "standard"
+    "test": "npm run unit"
   },
   "author": "qntm",
   "license": "MIT",
   "devDependencies": {
-    "safe-code-point": "^3.0.3",
-    "standard": "^17.0.0"
+    "safe-code-point": "^3.0.3"
   }
 }
