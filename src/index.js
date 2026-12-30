@@ -195,8 +195,7 @@ class Uint8sDecoder {
 
     // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffggggggggggggggggghhhhhhhhhhhhhhhhh
     // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNNOOOOOOOOPPPPPPPPQQQQQQQQ
-    const iterator = str[Symbol.iterator]()
-    for (const chr of iterator) {
+    for (const chr of str) {
       if (this.#pad) {
         throw Error('padding character mid-string')
       }
