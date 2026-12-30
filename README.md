@@ -1,6 +1,6 @@
 # base131072
 
-Base131072 is a binary encoding optimised for UTF-32-encoded text and Twitter; it is the intended successor to [Base65536](https://github.com/ferno/base65536). This JavaScript module, `base131072`, is an implementation of this encoding... however, it can't be used yet because there aren't enough safe Unicode characters.
+Base131072 is a binary encoding optimised for UTF-32-encoded text; it is the intended successor to [Base65536](https://github.com/ferno/base65536). This JavaScript module, `base131072`, is an implementation of this encoding.
 
 Efficiency ratings are averaged over long inputs. Higher is better.
 
@@ -99,7 +99,7 @@ Efficiency ratings are averaged over long inputs. Higher is better.
       <td style="text-align: right;">280</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/ferno/base131072">Base131072</a> ‡</td>
+      <td><a href="https://github.com/ferno/base131072">Base131072</a></td>
       <td style="text-align: right;">53%+</td>
       <td style="text-align: right;">53%+</td>
       <td style="text-align: right;">53%</td>
@@ -110,9 +110,6 @@ Efficiency ratings are averaged over long inputs. Higher is better.
 
 \* New-style "long" Tweets, up to 280 Unicode characters give or take Twitter's complex "weighting" calculation.<br/>
 † Base85 is listed for completeness but all variants use characters which are considered hazardous for general use in text: escape characters, brackets, punctuation *etc.*.<br/>
-‡ Base131072 is a work in progress, not yet ready for general use.<br/>
-
-For example, using Base64, up to 105 bytes of binary data can fit in a Tweet. With Base131072, 297 bytes are possible.
 
 ## How does it work?
 
@@ -129,7 +126,7 @@ In the following cases:
 	bbbbbbbbcccccccc_ // 1 missing bit
 	bbbbbbbcccccccc__ // 2 missing bits
 	bbbbbbcccccccc___ // 3 missing bits
-	bbbbbcccccccc____ // 4 missing bits (note: this is how a Tweet containing 297 bytes of data will end)
+	bbbbbcccccccc____ // 4 missing bits
 	bbbbcccccccc_____ // 5 missing bits
 	bbbcccccccc______ // 6 missing bits
 	bbcccccccc_______ // 7 missing bits
@@ -154,7 +151,7 @@ In the following cases:
 	cccccccc_________ // 9 missing bits
 	ccccccc__________ // 10 missing bits
 	cccccc___________ // 11 missing bits
-	ccccc____________ // 12 missing bits (note: this is how a Tweet containing 296 bytes of data will end)
+	ccccc____________ // 12 missing bits
 	cccc_____________ // 13 missing bits
 	ccc______________ // 14 missing bits
 	cc_______________ // 15 missing bits
@@ -200,6 +197,54 @@ On decoding, we get a series of 8-bit values, the last of which might be incompl
 
 These are the padding 1s added at encoding time. We can check this and discard this final value.
 
-## Is this ready yet?
+## API
 
-No. We need 131,586 "safe" characters for this encoding, but as of Unicode 9.0 only 108,397 exist. However, future versions of Unicode may add enough safe characters for this to become possible. In any case, the groundwork can certainly be laid.
+```js
+import { encode, decode } from 'base131072'
+```
+
+`base131072` accepts and returns `Uint8Array`s. Note that every Node.js `Buffer` is a `Uint8Array`. A `Uint8Array` can be converted to a Node.js `Buffer` like so:
+
+```js
+const buffer = Buffer.from(uint8Array.buffer, uint8Array.byteOffset, uint8Array.byteLength)
+```
+
+### encode(uint8Array)
+
+Encodes a [`Uint8Array`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint8Array) and returns a Base131072 `String`.
+
+### decode(string)
+
+Decodes a Base131072 `String` and returns a `Uint8Array` containing the original binary data.
+
+## Streaming API
+
+These classes are inspired by Node.js's [`StringDecoder`](https://nodejs.org/api/string_decoder.html) class. These classes are suitable for use in the context of a Node.js [`Transform` stream](https://nodejs.org/api/stream.html#implementing-a-transform-stream) or any other scenario where not all of the data to be encoded/decoded is available in a single chunk, in particular if the amount of data to be encoded/decoded exceeds the maximum size of a `String` or `Uint8Array`.
+
+```js
+import { Encoder, Decoder } from 'base131072'
+```
+
+### new Encoder()
+
+Creates a new `Encoder` instance.
+
+#### encoder.write(uint8Array)
+
+Encodes as much of the passed `Uint8Array` as possible and returns a Base131072 `String`. Incomplete Base131072 characters are stored in an internal buffer for the next call to `encoder.write()` or `encoder.end()`.
+
+#### encoder.end(\[uint8Array\])
+
+Returns any remaining input stored in the internal buffer as a Base131072 `String`. If a `Uint8Array` argument is provided, one final call to `encoder.write()` is performed before returning the remaining input. After `end()` is called, `encoder` can be reused for new input.
+
+### Decoder
+
+Creates a new `Decoder` instance.
+
+#### decoder.write(string)
+
+Decodes as much of the passed Base131072 `String` as possible and returns a `Uint8Array`. Incomplete bytes are stored in an internal buffer for the next call to `decoder.write()` or `decoder.end()`.
+
+#### decoder.end(\[string\])
+
+Returns any remaining input stored in the internal buffer as a `Uint8Array`. If a Base131072 `String` argument is provided, one final call to `decoder.write()` is performed before returning the remaining input. After `end()` is called, `decoder` can be reused for new input.
