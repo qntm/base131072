@@ -52,6 +52,14 @@ describe('index.js', () => {
       assert.deepEqual(decoder.write('$$$$𰺊'), new Uint8Array(9))
       assert.deepEqual(decoder.end(), new Uint8Array())
     })
+
+    it('JPG', async () => {
+      const original = await fsPromises.readFile('./test/rejected-image-lenna-800x450.jpg')
+      const encoded = await fsPromises.readFile('./test/rejected-image-lenna-800x540.base131072', 'utf8')
+
+      assert.equal(encode(original), encoded)
+      assert.deepEqual(Buffer.from(decode(encoded)), original)
+    })
   })
 
   describe('decoding failure cases', () => {
