@@ -195,7 +195,8 @@ class Uint8sDecoder {
 
     // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffggggggggggggggggghhhhhhhhhhhhhhhhh
     // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNNOOOOOOOOPPPPPPPPQQQQQQQQ
-    for (const chr of str) {
+    const iterator = str[Symbol.iterator]()
+    for (const chr of iterator) {
       if (this.#pad) {
         throw Error('padding character mid-string')
       }
@@ -344,14 +345,35 @@ class Uint8sDecoder {
 
       const uint1 = DECODE_1[chr]
       if (uint1 !== undefined) {
-        // Does one more bit bring us up to an integer number of bytes?
-        if ((this.#i * 17 + 1) % 8 !== 0) {
-          throw Error('wrong padding character')
+        switch (this.#i) {
+          case 0: {
+            throw Error('wrong padding character')
+          }
+          case 1: {
+            throw Error('wrong padding character')
+          }
+          case 2: {
+            throw Error('wrong padding character')
+          }
+          case 3: {
+            throw Error('wrong padding character')
+          }
+          case 4: {
+            throw Error('wrong padding character')
+          }
+          case 5: {
+            throw Error('wrong padding character')
+          }
+          case 6: {
+            throw Error('wrong padding character')
+          }
+          case 7: {
+            // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggz
+            // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOO
+            uint8s.push(((this.#uint17Buffer[6] << 1) | uint1) & 0b11111111)
+            break
+          }
         }
-
-        // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggz
-        // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOO
-        uint8s.push(((this.#uint17Buffer[6] << 1) | uint1) & 0b11111111)
         this.#pad = true
         continue
       }
@@ -365,7 +387,7 @@ class Uint8sDecoder {
   end (str) {
     const uint8s = str === undefined ? [] : this.write(str)
 
-    // Check padding bits in the final uint17 if any
+    // Check padding
     if (!this.#pad) {
       switch (this.#i) {
         case 0: {
