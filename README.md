@@ -95,14 +95,14 @@ Efficiency ratings are averaged over long inputs. Higher is better.
       <td><a href="https://github.com/ferno/base65536">Base65536</a></td>
       <td style="text-align: right;">56%</td>
       <td style="text-align: right;">64%</td>
-      <td style="text-align: right;"><strong>50%</strong></td>
+      <td style="text-align: right;">50%</td>
       <td style="text-align: right;">280</td>
     </tr>
     <tr>
       <td><a href="https://github.com/ferno/base131072">Base131072</a></td>
-      <td style="text-align: right;">53%+</td>
-      <td style="text-align: right;">53%+</td>
-      <td style="text-align: right;">53%</td>
+      <td style="text-align: right;">58%</td>
+      <td style="text-align: right;">62%</td>
+      <td style="text-align: right;"><strong>53%</strong></td>
       <td style="text-align: right;">297</td>
     </tr>
   </tbody>

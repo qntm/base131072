@@ -24,6 +24,36 @@ for (const needed of [1 << 17, 1 << 9, 1 << 1]) {
   strs.push(str)
 }
 
+let inputBits = 0
+let outputUtf8Bytes = 0
+let outputUtf16Bytes = 0
+let outputUtf32Bytes = 0
+for (const chr of strs[0]) {
+  inputBits += 17
+  const codePoint = chr.codePointAt(0)
+  if (codePoint <= 0x007F) {
+    outputUtf8Bytes++
+    outputUtf16Bytes += 2
+    outputUtf32Bytes += 4
+  } else if (codePoint <= 0x07FF) {
+    outputUtf8Bytes += 2
+    outputUtf16Bytes += 2
+    outputUtf32Bytes += 4
+  } else if (codePoint <= 0xFFFF) {
+    outputUtf8Bytes += 3
+    outputUtf16Bytes += 2
+    outputUtf32Bytes += 4
+  } else {
+    outputUtf8Bytes += 4
+    outputUtf16Bytes += 4
+    outputUtf32Bytes += 4
+  }
+}
+
+console.log('UTF-8 efficiency', inputBits / (outputUtf8Bytes * 8))
+console.log('UTF-16 efficiency', inputBits / (outputUtf16Bytes * 8))
+console.log('UTF-32 efficiency', inputBits / (outputUtf32Bytes * 8))
+
 const chunk = (str, n) => {
   const chunks = []
   let chunk = ''

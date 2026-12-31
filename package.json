@@ -1,7 +1,7 @@
 {
   "name": "base131072",
-  "version": "1.0.0",
-  "description": "Binary-to-text encoding highly optimised for UTF-32",
+  "version": "0.1.0",
+  "description": "Binary-to-text encoding optimised for UTF-32",
   "homepage": "https://github.com/qntm/base131072",
   "repository": {
     "type": "git",
