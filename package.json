@@ -15,6 +15,9 @@
     "gen": "node scripts/gen.js",
     "test": "npm run unit"
   },
+  "files": [
+    "./src"
+  ],
   "author": "qntm",
   "license": "MIT",
   "devDependencies": {

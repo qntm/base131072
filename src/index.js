@@ -14,7 +14,23 @@ ENCODE_1.forEach((chr, uint1) => {
 })
 
 class ChrsEncoder {
-  #uint8Buffer = Array(17).fill(0)
+  #aaaaaaaa = 0
+  #bbbbbbbb = 0
+  #cccccccc = 0
+  #dddddddd = 0
+  #eeeeeeee = 0
+  #ffffffff = 0
+  #gggggggg = 0
+  #hhhhhhhh = 0
+  #iiiiiiii = 0
+  #jjjjjjjj = 0
+  #kkkkkkkk = 0
+  #llllllll = 0
+  #mmmmmmmm = 0
+  #nnnnnnnn = 0
+  #oooooooo = 0
+  #pppppppp = 0
+  #qqqqqqqq = 0
   #i = 0
 
   // Ingest the entire `Uint8Array` but only return string data for the completed uint17s
@@ -25,42 +41,85 @@ class ChrsEncoder {
     // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmmmmnnnnnnnnooooooooppppppppqqqqqqqq
     // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGGHHHHHHHHHHHHHHHHH
     for (const uint8 of uint8Array) {
-      this.#uint8Buffer[this.#i++] = uint8
       switch (this.#i) {
+        case 0: {
+          this.#aaaaaaaa = uint8
+          break
+        }
+        case 1: {
+          this.#bbbbbbbb = uint8
+          break
+        }
+        case 2: {
+          this.#cccccccc = uint8
+          chrs.push(ENCODE_17[((this.#aaaaaaaa << 9) | (this.#bbbbbbbb << 1) | (this.#cccccccc >> 7)) & 0b11111111111111111])
+          break
+        }
         case 3: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[0] << 9) | (this.#uint8Buffer[1] << 1) | (this.#uint8Buffer[2] >> 7)) & 0b11111111111111111])
+          this.#dddddddd = uint8
+          break
+        }
+        case 4: {
+          this.#eeeeeeee = uint8
+          chrs.push(ENCODE_17[((this.#cccccccc << 10) | (this.#dddddddd << 2) | (this.#eeeeeeee >> 6)) & 0b11111111111111111])
           break
         }
         case 5: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[2] << 10) | (this.#uint8Buffer[3] << 2) | (this.#uint8Buffer[4] >> 6)) & 0b11111111111111111])
+          this.#ffffffff = uint8
+          break
+        }
+        case 6: {
+          this.#gggggggg = uint8
+          chrs.push(ENCODE_17[((this.#eeeeeeee << 11) | (this.#ffffffff << 3) | (this.#gggggggg >> 5)) & 0b11111111111111111])
           break
         }
         case 7: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[4] << 11) | (this.#uint8Buffer[5] << 3) | (this.#uint8Buffer[6] >> 5)) & 0b11111111111111111])
+          this.#hhhhhhhh = uint8
+          break
+        }
+        case 8: {
+          this.#iiiiiiii = uint8
+          chrs.push(ENCODE_17[((this.#gggggggg << 12) | (this.#hhhhhhhh << 4) | (this.#iiiiiiii >> 4)) & 0b11111111111111111])
           break
         }
         case 9: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[6] << 12) | (this.#uint8Buffer[7] << 4) | (this.#uint8Buffer[8] >> 4)) & 0b11111111111111111])
+          this.#jjjjjjjj = uint8
+          break
+        }
+        case 10: {
+          this.#kkkkkkkk = uint8
+          chrs.push(ENCODE_17[((this.#iiiiiiii << 13) | (this.#jjjjjjjj << 5) | (this.#kkkkkkkk >> 3)) & 0b11111111111111111])
           break
         }
         case 11: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[8] << 13) | (this.#uint8Buffer[9] << 5) | (this.#uint8Buffer[10] >> 3)) & 0b11111111111111111])
+          this.#llllllll = uint8
+          break
+        }
+        case 12: {
+          this.#mmmmmmmm = uint8
+          chrs.push(ENCODE_17[((this.#kkkkkkkk << 14) | (this.#llllllll << 6) | (this.#mmmmmmmm >> 2)) & 0b11111111111111111])
           break
         }
         case 13: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[10] << 14) | (this.#uint8Buffer[11] << 6) | (this.#uint8Buffer[12] >> 2)) & 0b11111111111111111])
+          this.#nnnnnnnn = uint8
+          break
+        }
+        case 14: {
+          this.#oooooooo = uint8
+          chrs.push(ENCODE_17[((this.#mmmmmmmm << 15) | (this.#nnnnnnnn << 7) | (this.#oooooooo >> 1)) & 0b11111111111111111])
           break
         }
         case 15: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[12] << 15) | (this.#uint8Buffer[13] << 7) | (this.#uint8Buffer[14] >> 1)) & 0b11111111111111111])
+          this.#pppppppp = uint8
           break
         }
-        case 17: {
-          chrs.push(ENCODE_17[((this.#uint8Buffer[14] << 16) | (this.#uint8Buffer[15] << 8) | this.#uint8Buffer[16]) & 0b11111111111111111])
-          this.#i = 0
+        case 16: {
+          this.#qqqqqqqq = uint8
+          chrs.push(ENCODE_17[((this.#oooooooo << 16) | (this.#pppppppp << 8) | this.#qqqqqqqq) & 0b11111111111111111])
           break
         }
       }
+      this.#i = (this.#i + 1) % 17
     }
 
     return chrs
@@ -79,103 +138,119 @@ class ChrsEncoder {
       case 1: {
         // |aaaaaaaa|
         // |YYYYYYYY|Y (Y is padded with 0b1)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[0] << 1) | 0b1) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#aaaaaaaa << 1) | 0b1) & 0b111111111])
         break
       }
       case 2: {
         // |aaaaaaaabbbbbbbb|
         // |AAAAAAAAAAAAAAAA|A (A is padded with 0b1)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[0] << 9) | (this.#uint8Buffer[1] << 1) | 0b1) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#aaaaaaaa << 9) | (this.#bbbbbbbb << 1) | 0b1) & 0b11111111111111111])
         break
       }
       case 3: {
         // aaaaaaaabbbbbbbbc|ccccccc|
         // AAAAAAAAAAAAAAAAA|YYYYYYY|YY (Y is padded with 0b11)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[2] << 2) | 0b11) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#cccccccc << 2) | 0b11) & 0b111111111])
         break
       }
       case 4: {
         // aaaaaaaabbbbbbbb|ccccccccdddddddd|
         // AAAAAAAAAAAAAAAA|ABBBBBBBBBBBBBBB|BB (B is padded with 0b11)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[2] << 10) | (this.#uint8Buffer[3] << 2) | 0b11) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#cccccccc << 10) | (this.#dddddddd << 2) | 0b11) & 0b11111111111111111])
         break
       }
       case 5: {
         // aaaaaaaabbbbbbbbccccccccddddddddee|eeeeee|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBB|YYYYYY|YYY (Y is padded with 0b111)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[4] << 3) | 0b111) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#eeeeeeee << 3) | 0b111) & 0b111111111])
         break
       }
       case 6: {
         // aaaaaaaabbbbbbbbccccccccddddddddee|eeeeeeffffffff|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBB|CCCCCCCCCCCCCC|CCC (C is padded with 0b111)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[4] << 11) | (this.#uint8Buffer[5] << 3) | 0b111) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#eeeeeeee << 11) | (this.#ffffffff << 3) | 0b111) & 0b11111111111111111])
         break
       }
       case 7: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffggg|ggggg|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCC|YYYYY|YYYY (Y is padded with 0b1111)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[6] << 4) | 0b1111) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#gggggggg << 4) | 0b1111) & 0b111111111])
         break
       }
       case 8: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffggg|ggggghhhhhhhh|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCC|DDDDDDDDDDDDD|DDDD (D is padded with 0b1111)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[6] << 12) | (this.#uint8Buffer[7] << 4) | 0b1111) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#gggggggg << 12) | (this.#hhhhhhhh << 4) | 0b1111) & 0b11111111111111111])
         break
       }
       case 9: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiii|iiii|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDD|YYYY|YYYYY (Y is padded with 0b11111)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[8] << 5) | 0b11111) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#iiiiiiii << 5) | 0b11111) & 0b111111111])
         break
       }
       case 10: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiii|iiiijjjjjjjj|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDD|EEEEEEEEEEEE|EEEEE (E is padded with 0b11111)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[8] << 13) | (this.#uint8Buffer[9] << 5) | 0b11111) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#iiiiiiii << 13) | (this.#jjjjjjjj << 5) | 0b11111) & 0b11111111111111111])
         break
       }
       case 11: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkk|kkk|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEE|YYY|YYYYYY (Y is padded with 0b111111)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[10] << 6) | 0b111111) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#kkkkkkkk << 6) | 0b111111) & 0b111111111])
         break
       }
       case 12: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkk|kkkllllllll|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEE|FFFFFFFFFFF|FFFFFF (F is padded with 0b111111)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[10] << 14) | (this.#uint8Buffer[11] << 6) | 0b111111) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#kkkkkkkk << 14) | (this.#llllllll << 6) | 0b111111) & 0b11111111111111111])
         break
       }
       case 13: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmm|mm|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFF|YY|YYYYYYY (Y is padded with 0b1111111)
-        chrs.push(ENCODE_9[((this.#uint8Buffer[12] << 7) | 0b1111111) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#mmmmmmmm << 7) | 0b1111111) & 0b111111111])
         break
       }
       case 14: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmm|mmnnnnnnnn|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFF|GGGGGGGGGG|GGGGGGG (G is padded with 0b1111111)
-        chrs.push(ENCODE_17[((this.#uint8Buffer[12] << 15) | (this.#uint8Buffer[13] << 7) | 0b1111111) & 0b11111111111111111])
+        chrs.push(ENCODE_17[((this.#mmmmmmmm << 15) | (this.#nnnnnnnn << 7) | 0b1111111) & 0b11111111111111111])
         break
       }
       case 15: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmmmmnnnnnnnnooooooo|o|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGG|Z|
-        chrs.push(ENCODE_1[this.#uint8Buffer[14] & 0b1])
+        chrs.push(ENCODE_1[this.#oooooooo & 0b1])
         break
       }
       case 16: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmmmmnnnnnnnnooooooo|opppppppp|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGG|YYYYYYYYY|
-        chrs.push(ENCODE_9[((this.#uint8Buffer[14] << 8) | this.#uint8Buffer[15]) & 0b111111111])
+        chrs.push(ENCODE_9[((this.#oooooooo << 8) | this.#pppppppp) & 0b111111111])
         break
       }
     }
 
     // Reset for reuse
-    this.#uint8Buffer.fill(0)
+    this.#aaaaaaaa = 0
+    this.#bbbbbbbb = 0
+    this.#cccccccc = 0
+    this.#dddddddd = 0
+    this.#eeeeeeee = 0
+    this.#ffffffff = 0
+    this.#gggggggg = 0
+    this.#hhhhhhhh = 0
+    this.#iiiiiiii = 0
+    this.#jjjjjjjj = 0
+    this.#kkkkkkkk = 0
+    this.#llllllll = 0
+    this.#mmmmmmmm = 0
+    this.#nnnnnnnn = 0
+    this.#oooooooo = 0
+    this.#pppppppp = 0
+    this.#qqqqqqqq = 0
     this.#i = 0
 
     return chrs
@@ -184,7 +259,14 @@ class ChrsEncoder {
 
 // Works with an `Array` of uint8s, not to be confused with a real `Uint8Array` object
 class Uint8sDecoder {
-  #uint17Buffer = Array(8).fill(0)
+  #aaaaaaaaaaaaaaaaa = 0
+  #bbbbbbbbbbbbbbbbb = 0
+  #ccccccccccccccccc = 0
+  #ddddddddddddddddd = 0
+  #eeeeeeeeeeeeeeeee = 0
+  #fffffffffffffffff = 0
+  #ggggggggggggggggg = 0
+  #hhhhhhhhhhhhhhhhh = 0
   #i = 0
   #pad = false // `true` => we have ingested a padding character, no more input should be received
 
@@ -202,47 +284,54 @@ class Uint8sDecoder {
 
       const uint17 = DECODE_17[chr]
       if (uint17 !== undefined) {
-        this.#uint17Buffer[this.#i] = uint17
         switch (this.#i) {
           case 0: {
-            uint8s.push((this.#uint17Buffer[0] >> 9) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[0] >> 1) & 0b11111111)
+            this.#aaaaaaaaaaaaaaaaa = uint17
+            uint8s.push((this.#aaaaaaaaaaaaaaaaa >> 9) & 0b11111111)
+            uint8s.push((this.#aaaaaaaaaaaaaaaaa >> 1) & 0b11111111)
             break
           }
           case 1: {
-            uint8s.push(((this.#uint17Buffer[0] << 7) | (this.#uint17Buffer[1] >> 10)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[1] >> 2) & 0b11111111)
+            this.#bbbbbbbbbbbbbbbbb = uint17
+            uint8s.push(((this.#aaaaaaaaaaaaaaaaa << 7) | (this.#bbbbbbbbbbbbbbbbb >> 10)) & 0b11111111)
+            uint8s.push((this.#bbbbbbbbbbbbbbbbb >> 2) & 0b11111111)
             break
           }
           case 2: {
-            uint8s.push(((this.#uint17Buffer[1] << 6) | (this.#uint17Buffer[2] >> 11)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[2] >> 3) & 0b11111111)
+            this.#ccccccccccccccccc = uint17
+            uint8s.push(((this.#bbbbbbbbbbbbbbbbb << 6) | (this.#ccccccccccccccccc >> 11)) & 0b11111111)
+            uint8s.push((this.#ccccccccccccccccc >> 3) & 0b11111111)
             break
           }
           case 3: {
-            uint8s.push(((this.#uint17Buffer[2] << 5) | (this.#uint17Buffer[3] >> 12)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[3] >> 4) & 0b11111111)
+            this.#ddddddddddddddddd = uint17
+            uint8s.push(((this.#ccccccccccccccccc << 5) | (this.#ddddddddddddddddd >> 12)) & 0b11111111)
+            uint8s.push((this.#ddddddddddddddddd >> 4) & 0b11111111)
             break
           }
           case 4: {
-            uint8s.push(((this.#uint17Buffer[3] << 4) | (this.#uint17Buffer[4] >> 13)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[4] >> 5) & 0b11111111)
+            this.#eeeeeeeeeeeeeeeee = uint17
+            uint8s.push(((this.#ddddddddddddddddd << 4) | (this.#eeeeeeeeeeeeeeeee >> 13)) & 0b11111111)
+            uint8s.push((this.#eeeeeeeeeeeeeeeee >> 5) & 0b11111111)
             break
           }
           case 5: {
-            uint8s.push(((this.#uint17Buffer[4] << 3) | (this.#uint17Buffer[5] >> 14)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[5] >> 6) & 0b11111111)
+            this.#fffffffffffffffff = uint17
+            uint8s.push(((this.#eeeeeeeeeeeeeeeee << 3) | (this.#fffffffffffffffff >> 14)) & 0b11111111)
+            uint8s.push((this.#fffffffffffffffff >> 6) & 0b11111111)
             break
           }
           case 6: {
-            uint8s.push(((this.#uint17Buffer[5] << 2) | (this.#uint17Buffer[6] >> 15)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[6] >> 7) & 0b11111111)
+            this.#ggggggggggggggggg = uint17
+            uint8s.push(((this.#fffffffffffffffff << 2) | (this.#ggggggggggggggggg >> 15)) & 0b11111111)
+            uint8s.push((this.#ggggggggggggggggg >> 7) & 0b11111111)
             break
           }
           case 7: {
-            uint8s.push(((this.#uint17Buffer[6] << 1) | (this.#uint17Buffer[7] >> 16)) & 0b11111111)
-            uint8s.push((this.#uint17Buffer[7] >> 8) & 0b11111111)
-            uint8s.push(this.#uint17Buffer[7] & 0b11111111)
+            this.#hhhhhhhhhhhhhhhhh = uint17
+            uint8s.push(((this.#ggggggggggggggggg << 1) | (this.#hhhhhhhhhhhhhhhhh >> 16)) & 0b11111111)
+            uint8s.push((this.#hhhhhhhhhhhhhhhhh >> 8) & 0b11111111)
+            uint8s.push(this.#hhhhhhhhhhhhhhhhh & 0b11111111)
             break
           }
         }
@@ -267,7 +356,7 @@ class Uint8sDecoder {
           case 1: {
             // aaaaaaaaaaaaaaaa|ayyyyyyyyy (y is padded with 0b11)
             // AAAAAAAABBBBBBBB|CCCCCCCC
-            uint8s.push(((this.#uint17Buffer[0] << 7) | (uint9 >> 2)) & 0b11111111)
+            uint8s.push(((this.#aaaaaaaaaaaaaaaaa << 7) | (uint9 >> 2)) & 0b11111111)
             if ((uint9 & 0b000000011) === 0b000000011) {
               // OK
             } else {
@@ -278,7 +367,7 @@ class Uint8sDecoder {
           case 2: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb|bbyyyyyyyyy (y is padded with 0b111)
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD|EEEEEEEE
-            uint8s.push(((this.#uint17Buffer[1] << 6) | (uint9 >> 3)) & 0b11111111)
+            uint8s.push(((this.#bbbbbbbbbbbbbbbbb << 6) | (uint9 >> 3)) & 0b11111111)
             if ((uint9 & 0b000000111) === 0b000000111) {
               // OK
             } else {
@@ -289,7 +378,7 @@ class Uint8sDecoder {
           case 3: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccc|cccyyyyyyyyy (y is padded with 0b1111)
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFF|GGGGGGGG
-            uint8s.push(((this.#uint17Buffer[2] << 5) | (uint9 >> 4)) & 0b11111111)
+            uint8s.push(((this.#ccccccccccccccccc << 5) | (uint9 >> 4)) & 0b11111111)
             if ((uint9 & 0b000001111) === 0b000001111) {
               // OK
             } else {
@@ -300,7 +389,7 @@ class Uint8sDecoder {
           case 4: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccddddddddddddd|ddddyyyyyyyyy (y is padded with 0b11111)
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHH|IIIIIIII
-            uint8s.push(((this.#uint17Buffer[3] << 4) | (uint9 >> 5)) & 0b11111111)
+            uint8s.push(((this.#ddddddddddddddddd << 4) | (uint9 >> 5)) & 0b11111111)
             if ((uint9 & 0b000011111) === 0b000011111) {
               // OK
             } else {
@@ -311,7 +400,7 @@ class Uint8sDecoder {
           case 5: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeee|eeeeeyyyyyyyyy (y is padded with 0b111111)
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJ|KKKKKKKK
-            uint8s.push(((this.#uint17Buffer[4] << 3) | (uint9 >> 6)) & 0b11111111)
+            uint8s.push(((this.#eeeeeeeeeeeeeeeee << 3) | (uint9 >> 6)) & 0b11111111)
             if ((uint9 & 0b000111111) === 0b000111111) {
               // OK
             } else {
@@ -322,7 +411,7 @@ class Uint8sDecoder {
           case 6: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffff|ffffffyyyyyyyyy (y is padded with 0b1111111)
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLL|MMMMMMMM
-            uint8s.push(((this.#uint17Buffer[5] << 2) | (uint9 >> 7)) & 0b11111111)
+            uint8s.push(((this.#fffffffffffffffff << 2) | (uint9 >> 7)) & 0b11111111)
             if ((uint9 & 0b001111111) === 0b001111111) {
               // OK
             } else {
@@ -333,7 +422,7 @@ class Uint8sDecoder {
           case 7: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggyyyyyyyyy
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOOPPPPPPPP
-            uint8s.push(((this.#uint17Buffer[6] << 1) | (uint9 >> 8)) & 0b11111111)
+            uint8s.push(((this.#ggggggggggggggggg << 1) | (uint9 >> 8)) & 0b11111111)
             uint8s.push(uint9 & 0b11111111)
             break
           }
@@ -369,7 +458,7 @@ class Uint8sDecoder {
           case 7: {
             // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|gggggggz
             // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|OOOOOOOO
-            uint8s.push(((this.#uint17Buffer[6] << 1) | uint1) & 0b11111111)
+            uint8s.push(((this.#ggggggggggggggggg << 1) | uint1) & 0b11111111)
             break
           }
         }
@@ -396,7 +485,7 @@ class Uint8sDecoder {
         case 1: {
           // aaaaaaaaaaaaaaaa|a| (a is padded with 0b1)
           // AAAAAAAABBBBBBBB| |
-          if ((this.#uint17Buffer[0] & 0b00000000000000001) === 0b00000000000000001) {
+          if ((this.#aaaaaaaaaaaaaaaaa & 0b00000000000000001) === 0b00000000000000001) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -406,7 +495,7 @@ class Uint8sDecoder {
         case 2: {
           // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbb|bb| (b is padded with 0b11)
           // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDD|  |
-          if ((this.#uint17Buffer[1] & 0b00000000000000011) === 0b00000000000000011) {
+          if ((this.#bbbbbbbbbbbbbbbbb & 0b00000000000000011) === 0b00000000000000011) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -416,7 +505,7 @@ class Uint8sDecoder {
         case 3: {
           // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccc|ccc| (c is padded with 0b111)
           // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFF|   |
-          if ((this.#uint17Buffer[2] & 0b00000000000000111) === 0b00000000000000111) {
+          if ((this.#ccccccccccccccccc & 0b00000000000000111) === 0b00000000000000111) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -426,7 +515,7 @@ class Uint8sDecoder {
         case 4: {
           // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccddddddddddddd|dddd| (d is padded with 0b1111)
           // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHH|    |
-          if ((this.#uint17Buffer[3] & 0b00000000000001111) === 0b00000000000001111) {
+          if ((this.#ddddddddddddddddd & 0b00000000000001111) === 0b00000000000001111) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -436,7 +525,7 @@ class Uint8sDecoder {
         case 5: {
           // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeee|eeeee| (e is padded with 0b11111)
           // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJ|     |
-          if ((this.#uint17Buffer[4] & 0b00000000000011111) === 0b00000000000011111) {
+          if ((this.#eeeeeeeeeeeeeeeee & 0b00000000000011111) === 0b00000000000011111) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -446,7 +535,7 @@ class Uint8sDecoder {
         case 6: {
           // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffff|ffffff| (f is padded with 0b111111)
           // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLL|      |
-          if ((this.#uint17Buffer[5] & 0b00000000000111111) === 0b00000000000111111) {
+          if ((this.#fffffffffffffffff & 0b00000000000111111) === 0b00000000000111111) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -456,7 +545,7 @@ class Uint8sDecoder {
         case 7: {
           // aaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbcccccccccccccccccdddddddddddddddddeeeeeeeeeeeeeeeeefffffffffffffffffgggggggggg|ggggggg| (g is padded with 0b1111111)
           // AAAAAAAABBBBBBBBCCCCCCCCDDDDDDDDEEEEEEEEFFFFFFFFGGGGGGGGHHHHHHHHIIIIIIIIJJJJJJJJKKKKKKKKLLLLLLLLMMMMMMMMNNNNNNNN|       |
-          if ((this.#uint17Buffer[6] & 0b00000000001111111) === 0b00000000001111111) {
+          if ((this.#ggggggggggggggggg & 0b00000000001111111) === 0b00000000001111111) {
             // OK
           } else {
             throw Error('padding mismatch')
@@ -467,7 +556,14 @@ class Uint8sDecoder {
     }
 
     // Reset for reuse
-    this.#uint17Buffer.fill(0)
+    this.#aaaaaaaaaaaaaaaaa = 0
+    this.#bbbbbbbbbbbbbbbbb = 0
+    this.#ccccccccccccccccc = 0
+    this.#ddddddddddddddddd = 0
+    this.#eeeeeeeeeeeeeeeee = 0
+    this.#fffffffffffffffff = 0
+    this.#ggggggggggggggggg = 0
+    this.#hhhhhhhhhhhhhhhhh = 0
     this.#i = 0
     this.#pad = false
 
