@@ -52,7 +52,8 @@ class ChrsEncoder {
         }
         case 2: {
           this.#cccccccc = uint8
-          chrs.push(ENCODE_17[((this.#aaaaaaaa << 9) | (this.#bbbbbbbb << 1) | (this.#cccccccc >> 7)) & 0b11111111111111111])
+          const aaaaaaaaaaaaaaaaa = ((this.#aaaaaaaa << 9) | (this.#bbbbbbbb << 1) | (this.#cccccccc >> 7)) & 0b11111111111111111
+          chrs.push(ENCODE_17[aaaaaaaaaaaaaaaaa])
           break
         }
         case 3: {
@@ -61,7 +62,8 @@ class ChrsEncoder {
         }
         case 4: {
           this.#eeeeeeee = uint8
-          chrs.push(ENCODE_17[((this.#cccccccc << 10) | (this.#dddddddd << 2) | (this.#eeeeeeee >> 6)) & 0b11111111111111111])
+          const bbbbbbbbbbbbbbbbb = ((this.#cccccccc << 10) | (this.#dddddddd << 2) | (this.#eeeeeeee >> 6)) & 0b11111111111111111
+          chrs.push(ENCODE_17[bbbbbbbbbbbbbbbbb])
           break
         }
         case 5: {
@@ -70,7 +72,8 @@ class ChrsEncoder {
         }
         case 6: {
           this.#gggggggg = uint8
-          chrs.push(ENCODE_17[((this.#eeeeeeee << 11) | (this.#ffffffff << 3) | (this.#gggggggg >> 5)) & 0b11111111111111111])
+          const ccccccccccccccccc = ((this.#eeeeeeee << 11) | (this.#ffffffff << 3) | (this.#gggggggg >> 5)) & 0b11111111111111111
+          chrs.push(ENCODE_17[ccccccccccccccccc])
           break
         }
         case 7: {
@@ -79,7 +82,8 @@ class ChrsEncoder {
         }
         case 8: {
           this.#iiiiiiii = uint8
-          chrs.push(ENCODE_17[((this.#gggggggg << 12) | (this.#hhhhhhhh << 4) | (this.#iiiiiiii >> 4)) & 0b11111111111111111])
+          const ddddddddddddddddd = ((this.#gggggggg << 12) | (this.#hhhhhhhh << 4) | (this.#iiiiiiii >> 4)) & 0b11111111111111111
+          chrs.push(ENCODE_17[ddddddddddddddddd])
           break
         }
         case 9: {
@@ -88,7 +92,8 @@ class ChrsEncoder {
         }
         case 10: {
           this.#kkkkkkkk = uint8
-          chrs.push(ENCODE_17[((this.#iiiiiiii << 13) | (this.#jjjjjjjj << 5) | (this.#kkkkkkkk >> 3)) & 0b11111111111111111])
+          const eeeeeeeeeeeeeeeee = ((this.#iiiiiiii << 13) | (this.#jjjjjjjj << 5) | (this.#kkkkkkkk >> 3)) & 0b11111111111111111
+          chrs.push(ENCODE_17[eeeeeeeeeeeeeeeee])
           break
         }
         case 11: {
@@ -97,7 +102,8 @@ class ChrsEncoder {
         }
         case 12: {
           this.#mmmmmmmm = uint8
-          chrs.push(ENCODE_17[((this.#kkkkkkkk << 14) | (this.#llllllll << 6) | (this.#mmmmmmmm >> 2)) & 0b11111111111111111])
+          const fffffffffffffffff = ((this.#kkkkkkkk << 14) | (this.#llllllll << 6) | (this.#mmmmmmmm >> 2)) & 0b11111111111111111
+          chrs.push(ENCODE_17[fffffffffffffffff])
           break
         }
         case 13: {
@@ -106,7 +112,8 @@ class ChrsEncoder {
         }
         case 14: {
           this.#oooooooo = uint8
-          chrs.push(ENCODE_17[((this.#mmmmmmmm << 15) | (this.#nnnnnnnn << 7) | (this.#oooooooo >> 1)) & 0b11111111111111111])
+          const ggggggggggggggggg = ((this.#mmmmmmmm << 15) | (this.#nnnnnnnn << 7) | (this.#oooooooo >> 1)) & 0b11111111111111111
+          chrs.push(ENCODE_17[ggggggggggggggggg])
           break
         }
         case 15: {
@@ -115,7 +122,8 @@ class ChrsEncoder {
         }
         case 16: {
           this.#qqqqqqqq = uint8
-          chrs.push(ENCODE_17[((this.#oooooooo << 16) | (this.#pppppppp << 8) | this.#qqqqqqqq) & 0b11111111111111111])
+          const hhhhhhhhhhhhhhhhh = ((this.#oooooooo << 16) | (this.#pppppppp << 8) | this.#qqqqqqqq) & 0b11111111111111111
+          chrs.push(ENCODE_17[hhhhhhhhhhhhhhhhh])
           break
         }
       }
@@ -138,119 +146,118 @@ class ChrsEncoder {
       case 1: {
         // |aaaaaaaa|
         // |YYYYYYYY|Y (Y is padded with 0b1)
-        chrs.push(ENCODE_9[((this.#aaaaaaaa << 1) | 0b1) & 0b111111111])
+        const yyyyyyyyy = ((this.#aaaaaaaa << 1) | 0b1) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 2: {
         // |aaaaaaaabbbbbbbb|
         // |AAAAAAAAAAAAAAAA|A (A is padded with 0b1)
-        chrs.push(ENCODE_17[((this.#aaaaaaaa << 9) | (this.#bbbbbbbb << 1) | 0b1) & 0b11111111111111111])
+        const aaaaaaaaaaaaaaaaa = ((this.#aaaaaaaa << 9) | (this.#bbbbbbbb << 1) | 0b1) & 0b11111111111111111
+        chrs.push(ENCODE_17[aaaaaaaaaaaaaaaaa])
         break
       }
       case 3: {
         // aaaaaaaabbbbbbbbc|ccccccc|
         // AAAAAAAAAAAAAAAAA|YYYYYYY|YY (Y is padded with 0b11)
-        chrs.push(ENCODE_9[((this.#cccccccc << 2) | 0b11) & 0b111111111])
+        const yyyyyyyyy = ((this.#cccccccc << 2) | 0b11) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 4: {
         // aaaaaaaabbbbbbbb|ccccccccdddddddd|
         // AAAAAAAAAAAAAAAA|ABBBBBBBBBBBBBBB|BB (B is padded with 0b11)
-        chrs.push(ENCODE_17[((this.#cccccccc << 10) | (this.#dddddddd << 2) | 0b11) & 0b11111111111111111])
+        const bbbbbbbbbbbbbbbbb = ((this.#cccccccc << 10) | (this.#dddddddd << 2) | 0b11) & 0b11111111111111111
+        chrs.push(ENCODE_17[bbbbbbbbbbbbbbbbb])
         break
       }
       case 5: {
         // aaaaaaaabbbbbbbbccccccccddddddddee|eeeeee|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBB|YYYYYY|YYY (Y is padded with 0b111)
-        chrs.push(ENCODE_9[((this.#eeeeeeee << 3) | 0b111) & 0b111111111])
+        const yyyyyyyyy = ((this.#eeeeeeee << 3) | 0b111) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 6: {
         // aaaaaaaabbbbbbbbccccccccddddddddee|eeeeeeffffffff|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBB|CCCCCCCCCCCCCC|CCC (C is padded with 0b111)
-        chrs.push(ENCODE_17[((this.#eeeeeeee << 11) | (this.#ffffffff << 3) | 0b111) & 0b11111111111111111])
+        const ccccccccccccccccc = ((this.#eeeeeeee << 11) | (this.#ffffffff << 3) | 0b111) & 0b11111111111111111
+        chrs.push(ENCODE_17[ccccccccccccccccc])
         break
       }
       case 7: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffggg|ggggg|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCC|YYYYY|YYYY (Y is padded with 0b1111)
-        chrs.push(ENCODE_9[((this.#gggggggg << 4) | 0b1111) & 0b111111111])
+        const yyyyyyyyy = ((this.#gggggggg << 4) | 0b1111) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 8: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffggg|ggggghhhhhhhh|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCC|DDDDDDDDDDDDD|DDDD (D is padded with 0b1111)
-        chrs.push(ENCODE_17[((this.#gggggggg << 12) | (this.#hhhhhhhh << 4) | 0b1111) & 0b11111111111111111])
+        const ddddddddddddddddd = ((this.#gggggggg << 12) | (this.#hhhhhhhh << 4) | 0b1111) & 0b11111111111111111
+        chrs.push(ENCODE_17[ddddddddddddddddd])
         break
       }
       case 9: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiii|iiii|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDD|YYYY|YYYYY (Y is padded with 0b11111)
-        chrs.push(ENCODE_9[((this.#iiiiiiii << 5) | 0b11111) & 0b111111111])
+        const yyyyyyyyy = ((this.#iiiiiiii << 5) | 0b11111) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 10: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiii|iiiijjjjjjjj|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDD|EEEEEEEEEEEE|EEEEE (E is padded with 0b11111)
-        chrs.push(ENCODE_17[((this.#iiiiiiii << 13) | (this.#jjjjjjjj << 5) | 0b11111) & 0b11111111111111111])
+        const eeeeeeeeeeeeeeeee = ((this.#iiiiiiii << 13) | (this.#jjjjjjjj << 5) | 0b11111) & 0b11111111111111111
+        chrs.push(ENCODE_17[eeeeeeeeeeeeeeeee])
         break
       }
       case 11: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkk|kkk|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEE|YYY|YYYYYY (Y is padded with 0b111111)
-        chrs.push(ENCODE_9[((this.#kkkkkkkk << 6) | 0b111111) & 0b111111111])
+        const yyyyyyyyy = ((this.#kkkkkkkk << 6) | 0b111111) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 12: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkk|kkkllllllll|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEE|FFFFFFFFFFF|FFFFFF (F is padded with 0b111111)
-        chrs.push(ENCODE_17[((this.#kkkkkkkk << 14) | (this.#llllllll << 6) | 0b111111) & 0b11111111111111111])
+        const fffffffffffffffff = ((this.#kkkkkkkk << 14) | (this.#llllllll << 6) | 0b111111) & 0b11111111111111111
+        chrs.push(ENCODE_17[fffffffffffffffff])
         break
       }
       case 13: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmm|mm|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFF|YY|YYYYYYY (Y is padded with 0b1111111)
-        chrs.push(ENCODE_9[((this.#mmmmmmmm << 7) | 0b1111111) & 0b111111111])
+        const yyyyyyyyy = ((this.#mmmmmmmm << 7) | 0b1111111) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
       case 14: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmm|mmnnnnnnnn|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFF|GGGGGGGGGG|GGGGGGG (G is padded with 0b1111111)
-        chrs.push(ENCODE_17[((this.#mmmmmmmm << 15) | (this.#nnnnnnnn << 7) | 0b1111111) & 0b11111111111111111])
+        const ggggggggggggggggg = ((this.#mmmmmmmm << 15) | (this.#nnnnnnnn << 7) | 0b1111111) & 0b11111111111111111
+        chrs.push(ENCODE_17[ggggggggggggggggg])
         break
       }
       case 15: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmmmmnnnnnnnnooooooo|o|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGG|Z|
-        chrs.push(ENCODE_1[this.#oooooooo & 0b1])
+        const z = this.#oooooooo & 0b1
+        chrs.push(ENCODE_1[z])
         break
       }
       case 16: {
         // aaaaaaaabbbbbbbbccccccccddddddddeeeeeeeeffffffffgggggggghhhhhhhhiiiiiiiijjjjjjjjkkkkkkkkllllllllmmmmmmmmnnnnnnnnooooooo|opppppppp|
         // AAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEFFFFFFFFFFFFFFFFFGGGGGGGGGGGGGGGGG|YYYYYYYYY|
-        chrs.push(ENCODE_9[((this.#oooooooo << 8) | this.#pppppppp) & 0b111111111])
+        const yyyyyyyyy = ((this.#oooooooo << 8) | this.#pppppppp) & 0b111111111
+        chrs.push(ENCODE_9[yyyyyyyyy])
         break
       }
     }
 
     // Reset for reuse
-    this.#aaaaaaaa = 0
-    this.#bbbbbbbb = 0
-    this.#cccccccc = 0
-    this.#dddddddd = 0
-    this.#eeeeeeee = 0
-    this.#ffffffff = 0
-    this.#gggggggg = 0
-    this.#hhhhhhhh = 0
-    this.#iiiiiiii = 0
-    this.#jjjjjjjj = 0
-    this.#kkkkkkkk = 0
-    this.#llllllll = 0
-    this.#mmmmmmmm = 0
-    this.#nnnnnnnn = 0
-    this.#oooooooo = 0
-    this.#pppppppp = 0
-    this.#qqqqqqqq = 0
     this.#i = 0
 
     return chrs
@@ -556,14 +563,6 @@ class Uint8sDecoder {
     }
 
     // Reset for reuse
-    this.#aaaaaaaaaaaaaaaaa = 0
-    this.#bbbbbbbbbbbbbbbbb = 0
-    this.#ccccccccccccccccc = 0
-    this.#ddddddddddddddddd = 0
-    this.#eeeeeeeeeeeeeeeee = 0
-    this.#fffffffffffffffff = 0
-    this.#ggggggggggggggggg = 0
-    this.#hhhhhhhhhhhhhhhhh = 0
     this.#i = 0
     this.#pad = false
 
